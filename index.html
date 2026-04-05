@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh 7 - Hiện tại tiếp diễn</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(120deg,#00c6ff,#0072ff);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+}
+h1,h2{text-align:center;}
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+button{
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#218838;}
+.question{margin:15px 0;}
+.correct{color:green;}
+.wrong{color:red;}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+@media(max-width:600px){
+    .container{padding:10px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h1>TRẮC NGHIỆM HIỆN TẠI TIẾP DIỄN</h1>
+<input id="name" placeholder="Nhập họ tên"><br>
+<input id="class" placeholder="Nhập lớp"><br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none">
+<h2>Làm bài</h2>
+<div id="questions"></div>
+<button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="result" style="display:none">
+<h2>Kết quả</h2>
+<div id="score"></div>
+<div id="detail"></div>
+<button onclick="location.reload()">Làm lại</button>
+<button onclick="clearData()">Xóa bảng</button>
+
+<h3>Bảng tổng hợp</h3>
+<table id="table">
+<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>
+</table>
+</div>
+
+<script>
+
+const questionsData = [
+["She ___ TV now.","is watching"],
+["They ___ football at the moment.","are playing"],
+["I ___ my homework now.","am doing"],
+["He ___ a book right now.","is reading"],
+["We ___ lunch at the moment.","are eating"],
+["The dog ___ loudly now.","is barking"],
+["My mother ___ dinner now.","is cooking"],
+["They ___ to music now.","are listening"],
+["She ___ her room now.","is cleaning"],
+["We ___ English now.","are learning"],
+["He ___ his bike now.","is riding"],
+["I ___ to school now.","am going"],
+["They ___ a game now.","are playing"],
+["She ___ a letter now.","is writing"],
+["We ___ a movie now.","are watching"],
+["He ___ his teeth now.","is brushing"],
+["I ___ a picture now.","am drawing"],
+["They ___ in the pool now.","are swimming"],
+["She ___ a cake now.","is making"],
+["We ___ a song now.","are singing"],
+["He ___ a car now.","is driving"],
+["I ___ a story now.","am telling"],
+["They ___ homework now.","are doing"],
+["She ___ coffee now.","is drinking"],
+["We ___ to school now.","are walking"],
+["He ___ his bag now.","is carrying"],
+["I ___ clothes now.","am washing"],
+["They ___ the house now.","are cleaning"],
+["She ___ her hair now.","is combing"],
+["We ___ English now.","are studying"],
+["He ___ a letter now.","is writing"],
+["I ___ TV now.","am watching"],
+["They ___ dinner now.","are eating"],
+["She ___ to music now.","is listening"],
+["We ___ football now.","are playing"],
+["He ___ homework now.","is doing"],
+["I ___ a book now.","am reading"],
+["They ___ to school now.","are going"],
+["She ___ a picture now.","is drawing"],
+["We ___ lunch now.","are eating"],
+["He ___ TV now.","is watching"],
+["I ___ English now.","am learning"],
+["They ___ a song now.","are singing"],
+["She ___ dinner now.","is cooking"],
+["We ___ a game now.","are playing"],
+["He ___ his bike now.","is riding"],
+["I ___ homework now.","am doing"],
+["They ___ in the park now.","are playing"],
+["She ___ her room now.","is cleaning"],
+["We ___ TV now.","are watching"]
+];
+
+let quizData=[];
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    localStorage.setItem("name",name);
+    localStorage.setItem("class",cls);
+
+    document.getElementById("start").style.display="none";
+    document.getElementById("quiz").style.display="block";
+
+    loadQuestions();
+}
+
+function loadQuestions(){
+    let html="";
+    questionsData.forEach((q,i)=>{
+        let correct=q[1];
+        let opts=[correct,"am","is","are"];
+        opts.sort(()=>Math.random()-0.5);
+
+        quizData.push({q:q[0],a:correct,opts});
+
+        html+=`<div class="question">
+        <b>${i+1}. ${q[0]}</b><br>`;
+
+        opts.forEach(o=>{
+            html+=`<label><input type="radio" name="q${i}" value="${o}"> ${o}</label><br>`;
+        });
+
+        html+=`</div>`;
+    });
+    document.getElementById("questions").innerHTML=html;
+}
+
+function submitQuiz(){
+    let correct=0, detail="";
+
+    quizData.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans && ans.value===q.a){
+            correct++;
+            detail+=`<div class="correct">Câu ${i+1}: Đúng</div>`;
+        }else{
+            detail+=`<div class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.a})</div>`;
+        }
+    });
+
+    let score=(correct/50*10).toFixed(2);
+
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("result").style.display="block";
+
+    document.getElementById("score").innerHTML=
+    `<b>Đúng:</b> ${correct}/50 | <b>Điểm:</b> ${score}`;
+
+    document.getElementById("detail").innerHTML=detail;
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+
+    data.push({
+        name:localStorage.getItem("name"),
+        class:localStorage.getItem("class"),
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+
+    localStorage.setItem("results",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+    let table=document.getElementById("table");
+
+    data.forEach((r,i)=>{
+        let row=table.insertRow();
+        row.innerHTML=`<td>${i+1}</td><td>${r.name}</td><td>${r.class}</td>
+        <td>${r.correct}</td><td>${r.score}</td><td>${r.time}</td>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("results");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
